@@ -3,7 +3,7 @@ use aoc_procmacros::aoc_profile;
 use itertools::Itertools;
 
 
-fn get_distance((l1, l2): (char,char)) -> usize {
+pub fn get_distance((l1, l2): (char,char)) -> usize {
     const PATTERN: [char; 12] = ['r','o','y','g','b','v','r','o','y','g','b','v'];
     if let Some((i1, _)) = PATTERN.iter().find_position(|c| **c == l1) {
         if let Some((i2, _)) = PATTERN[(i1+1)..].iter().find_position(|c| **c == l2) {
