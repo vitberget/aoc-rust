@@ -18,12 +18,12 @@ pub fn part2(text: &str) -> anyhow::Result<usize> {
 }
 
 fn count_squares_at((x, y): &(isize, isize), map: &HashSet<(isize, isize)>) -> HashSet<BTreeSet<(isize, isize)>> {
-    const MAX_SEARCH: isize = 200;
+    const MAX_SEARCH: isize = 140;
 
     let mut squares: HashSet<BTreeSet<(isize, isize)>> = HashSet::new();
 
-    for dx in 0..MAX_SEARCH {
-        for dy in 0..MAX_SEARCH {
+    for dx in 0..(MAX_SEARCH - x) {
+        for dy in 0..(MAX_SEARCH - y) {
             if dx !=0 || dy!= 0 {
 
                 let p1 = ((x+dx), (y+dy));
