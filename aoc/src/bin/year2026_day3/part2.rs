@@ -1,4 +1,4 @@
-use std::collections::HashSet;
+use std::collections::{BTreeSet, HashSet};
 
 use aoc_procmacros::aoc_profile;
 
@@ -6,31 +6,40 @@ use aoc_procmacros::aoc_profile;
 pub fn part2(text: &str) -> anyhow::Result<usize> {
     let map = text_to_map(text);
 
-    // 2867 to high
-    // 2496 to high
-    Ok(map.iter()
-        .map(|pos| count_squares_at(pos, &map))
-        .sum())
+    let mut squares: HashSet<BTreeSet<(isize, isize)>> = HashSet::new();
 
+    for pos in &map {
+        for square in count_squares_at(pos, &map) {
+            squares.insert(square);
+        }
+    }
+
+    Ok(squares.len())
 }
 
-fn count_squares_at((x, y): &(isize, isize), map: &HashSet<(isize, isize)>) -> usize {
+fn count_squares_at((x, y): &(isize, isize), map: &HashSet<(isize, isize)>) -> HashSet<BTreeSet<(isize, isize)>> {
     const MAX_SEARCH: isize = 200;
 
-    let mut squares = 0;
+    let mut squares: HashSet<BTreeSet<(isize, isize)>> = HashSet::new();
 
-    for dx in 1..MAX_SEARCH {
+    for dx in 0..MAX_SEARCH {
         for dy in 0..MAX_SEARCH {
             if dx !=0 || dy!= 0 {
+
                 let p1 = ((x+dx), (y+dy));
-                if map.get(&p1).is_some() {
-                    let p2 = ((p1.0 - dy), (p1.1 - dx));
-                    if map.get(&p2).is_some() {
-                        let p3 = ((p2.0 - dx), (p2.1 - dy));
-                        if map.get(&p3).is_some() {
-                            squares += 1;
-                        }
-                    }
+                let p2 = ((p1.0 - dy), (p1.1 + dx));
+                let p3 = ((p2.0 - dx), (p2.1 - dy));
+
+                if map.contains(&p1)
+                && map.contains(&p2)
+                && map.contains(&p3) {
+                    let mut square: BTreeSet<(isize, isize)> = BTreeSet::new();
+                    square.insert((*x,*y));
+                    square.insert(p1);
+                    square.insert(p2);
+                    square.insert(p3);
+
+                    squares.insert(square);
                 }
             }
         }
@@ -81,6 +90,7 @@ mod tests {
         assert_eq!(result, 6);
         Ok(())
     }
+
     #[test]
     fn test_example_3() -> anyhow::Result<()> {
         const EXAMPLE: &str = "#######
@@ -92,6 +102,17 @@ mod tests {
 #######";
         let result = part2(EXAMPLE)?;
         assert_eq!(result, 196);
+        Ok(())
+    }
+    #[test]
+    fn test_example_4() -> anyhow::Result<()> {
+        const EXAMPLE: &str = "#.###
+.##.#
+##.##
+.#.#.
+.##.#";
+        let result = part2(EXAMPLE)?;
+        assert_eq!(result, 5);
         Ok(())
     }
 }

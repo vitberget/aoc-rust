@@ -16,7 +16,7 @@ fn text_to_map(text: &str) -> Vec<HashSet<u16>> {
         .collect()
 }
 
-// #[aoc_profile]
+#[aoc_profile]
 pub fn part1(text: &str) -> anyhow::Result<usize> {
     let map = text_to_map(text);
 
@@ -57,7 +57,6 @@ fn count_squares(map: &[HashSet<u16>], i: &usize, j: &usize) -> usize {
 
     squared
 }
-
 
 #[cfg(test)]
 mod tests {
