@@ -18,7 +18,7 @@ pub fn part2(text: &str) -> anyhow::Result<usize> {
 }
 
 fn count_squares_at((x, y): &(isize, isize), map: &HashSet<(isize, isize)>) -> HashSet<BTreeSet<(isize, isize)>> {
-    const MAX_SEARCH: isize = 140;
+    const MAX_SEARCH: isize = 141;
 
     let mut squares: HashSet<BTreeSet<(isize, isize)>> = HashSet::new();
 
