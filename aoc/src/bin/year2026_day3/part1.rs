@@ -3,59 +3,55 @@ use std::collections::HashSet;
 use aoc_procmacros::aoc_profile;
 use itertools::Itertools;
 
-fn line_to_set(line: &str) -> HashSet<u16> {
-    line.char_indices()
-        .filter(|(_,ch)| *ch == '#')
-        .map(|(i, _)| i as u16)
-        .collect()
-}
-
-fn text_to_map(text: &str) -> Vec<HashSet<u16>> {
-    text.lines()
-        .map(line_to_set)
-        .collect()
-}
-
 #[aoc_profile]
 pub fn part1(text: &str) -> anyhow::Result<usize> {
     let map = text_to_map(text);
 
-    let mut count: usize = 0;
+    let mut squares_count: usize = 0;
 
-    for i in 0..(map.len() - 1) {
-        for j in (i+1)..map.len() {
-            count += count_squares(&map, &i, &j);
+    for upper_row in 0..(map.len() - 1) {
+        for lower_row in (upper_row+1)..map.len() {
+            squares_count += count_squares(&map, &upper_row, &lower_row);
         }
     }
 
-    Ok(count)
+    Ok(squares_count)
 }
 
-fn count_squares(map: &[HashSet<u16>], i: &usize, j: &usize) -> usize {
-    let mut squared: usize = 0;
+fn count_squares(map: &[HashSet<u8>], upper_row: &usize, lower_row: &usize) -> usize {
+    let mut squares: usize = 0;
+    let side_length = (lower_row - upper_row) as u8;
 
-    let size = (j - i) as u16 ;
-    let m1 = &map[*i];
-    let m2 = &map[*j];
-    let int = m1.intersection(m2);
-    let both: Vec<&u16> = int
+    // Columns that exists in both rows, sorted
+    let columns: Vec<&u8> = map[*upper_row].intersection(&map[*lower_row])
         .sorted()
         .collect();
 
-    if both.len() > 1 {
-        for a in 0..(both.len()-1) {
-            for b in (a+1)..both.len() {
-                let n1 = both[a];
-                let n2 = both[b];
-
-                if n2-n1 == size {
-                    squared += 1;
+    if !columns.is_empty() {
+        for left_column in 0..(columns.len()-1) {
+            for right_column in (left_column+1)..columns.len() {
+                if columns[right_column] - columns[left_column] == side_length {
+                    squares += 1;
                 }
             }
         }
     }
 
-    squared
+    squares
+}
+
+fn text_to_map(text: &str) -> Vec<HashSet<u8>> {
+    text.lines()
+        .map(line_to_set)
+        .collect()
+}
+
+fn line_to_set(line: &str) -> HashSet<u8> {
+    line.trim()
+        .char_indices()
+        .filter(|(_, ch)| *ch == '#')
+        .map(|(i, _)| i as u8)
+        .collect()
 }
 
 #[cfg(test)]
@@ -64,25 +60,27 @@ mod tests {
 
     #[test]
     fn test_example_1() -> anyhow::Result<()> {
-        const EXAMPLE: &str = "#...#
-.....
-.....
-.....
-#...#";
-        let result = part1(EXAMPLE)?;
-        assert_eq!(result, 1);
+        const EXAMPLE: &str = 
+        "#...#
+        .....
+        .....
+        .....
+        #...#";
+
+        assert_eq!(part1(EXAMPLE)?, 1);
         Ok(())
     }
 
     #[test]
     fn test_example_2() -> anyhow::Result<()> {
-        const EXAMPLE: &str = "#.#.#
-.....
-#.#.#
-.....
-#.#.#";
-        let result = part1(EXAMPLE)?;
-        assert_eq!(result, 5);
+        const EXAMPLE: &str = 
+        "#.#.#
+        .....
+        #.#.#
+        .....
+        #.#.#";
+
+        assert_eq!(part1(EXAMPLE)?, 5);
         Ok(())
     }
 }
