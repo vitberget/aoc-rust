@@ -10,7 +10,7 @@ pub fn part1(text: &str) -> anyhow::Result<usize> {
     )
 }
 
-fn instructions(line: &str) -> usize {
+pub fn instructions(line: &str) -> usize {
     for num_of_instructions in 1..(line.len()+1) {
         let mut is_ok = true;
         for instruction in 0..num_of_instructions {
