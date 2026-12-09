@@ -7,36 +7,30 @@ pub fn part2(text: &str) -> anyhow::Result<usize> {
     let map = text_to_map(text);
 
     Ok(map.iter()
-        .map(|pos| get_squares_at(pos, &map).len())
+        .map(|pos| get_squares_at(pos, &map))
         .sum())
 }
 
-fn get_squares_at((x, y): &(i16, i16), map: &HashSet<(i16, i16)>) -> HashSet<BTreeSet<(i16, i16)>> {
+fn get_squares_at((x, y): &(i16, i16), map: &HashSet<(i16, i16)>) -> usize {
     const MAX_SEARCH: i16 = 141;
 
-    let mut squares: HashSet<BTreeSet<(i16, i16)>> = HashSet::new();
+    let mut size:usize = 0;
 
     for dx in 1..(MAX_SEARCH - x) {
         for dy in 0..(MAX_SEARCH - y) {
-            let p1 = ((x + dx), (y + dy));
-            if map.contains(&p1) {
-                let p2 = ((p1.0 - dy), (p1.1 + dx));
-                if map.contains(&p2){ 
-                    let p3 = ((p2.0 - dx), (p2.1 - dy));
-                    if map.contains(&p3) {
-                        let mut square: BTreeSet<(i16, i16)> = BTreeSet::new();
-                        square.insert((*x,*y));
-                        square.insert(p1);
-                        square.insert(p2);
-                        square.insert(p3);
-
-                        squares.insert(square);
+            let p2 = ((x + dx), (y + dy));
+            if map.contains(&p2) {
+                let p3 = ((p2.0 - dy), (p2.1 + dx));
+                if map.contains(&p3){ 
+                    let p4 = ((p3.0 - dx), (p3.1 - dy));
+                    if map.contains(&p4) {
+                        size += 1;
                     }
                 }
             }
         }
     }
-    squares 
+    size
 }
 
 fn text_to_map(text: &str) -> HashSet<(i16, i16)> {
