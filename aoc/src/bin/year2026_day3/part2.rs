@@ -1,4 +1,4 @@
-use std::collections::{BTreeSet, HashSet};
+use std::collections::HashSet;
 
 use aoc_procmacros::aoc_profile;
 
@@ -14,23 +14,23 @@ pub fn part2(text: &str) -> anyhow::Result<usize> {
 fn get_squares_at((x, y): &(i16, i16), map: &HashSet<(i16, i16)>) -> usize {
     const MAX_SEARCH: i16 = 141;
 
-    let mut size:usize = 0;
+    let mut square_count:usize = 0;
 
     for dx in 1..(MAX_SEARCH - x) {
         for dy in 0..(MAX_SEARCH - y) {
-            let p2 = ((x + dx), (y + dy));
-            if map.contains(&p2) {
-                let p3 = ((p2.0 - dy), (p2.1 + dx));
-                if map.contains(&p3){ 
-                    let p4 = ((p3.0 - dx), (p3.1 - dy));
-                    if map.contains(&p4) {
-                        size += 1;
+            let corner_2 = ((x + dx), (y + dy));
+            if map.contains(&corner_2) {
+                let corner_3 = ((corner_2.0 - dy), (corner_2.1 + dx));
+                if map.contains(&corner_3){ 
+                    let corner_4 = ((corner_3.0 - dx), (corner_3.1 - dy));
+                    if map.contains(&corner_4) {
+                        square_count += 1;
                     }
                 }
             }
         }
     }
-    size
+    square_count
 }
 
 fn text_to_map(text: &str) -> HashSet<(i16, i16)> {
@@ -41,9 +41,8 @@ fn text_to_map(text: &str) -> HashSet<(i16, i16)> {
 }
 
 fn line_to_map(line: &str, y: i16) -> HashSet<(i16, i16)> {
-    line.trim().
-        chars()
-        .enumerate()
+    line.trim()
+        .char_indices()
         .filter(|(_, c)| *c == '#')
         .map(|(x, _)| (x as i16,y))
         .collect()

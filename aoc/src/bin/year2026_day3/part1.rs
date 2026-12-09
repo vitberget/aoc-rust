@@ -28,9 +28,9 @@ fn count_squares(map: &[HashSet<u8>], upper_row: &usize, lower_row: &usize) -> u
         .collect();
 
     if !columns.is_empty() {
-        for left_column in 0..(columns.len()-1) {
-            for right_column in (left_column+1)..columns.len() {
-                if columns[right_column] - columns[left_column] == side_length {
+        for left_column_idx in 0..(columns.len()-1) {
+            for right_column_idx in (left_column_idx+1)..columns.len() {
+                if columns[right_column_idx] - columns[left_column_idx] == side_length {
                     squares += 1;
                 }
             }
