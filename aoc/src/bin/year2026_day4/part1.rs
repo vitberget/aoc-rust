@@ -15,7 +15,7 @@ pub fn instructions(line: &str) -> usize {
         let mut is_ok = true;
         for instruction in 0..num_of_instructions {
             if is_ok {
-                let mut letters= line
+                let letters = line
                     .chars()
                     .chunks(num_of_instructions)
                     .into_iter()
