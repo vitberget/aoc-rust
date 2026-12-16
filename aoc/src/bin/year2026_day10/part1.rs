@@ -8,10 +8,10 @@ pub fn part1(text: &str) -> anyhow::Result<isize> {
     Ok(text.lines().fold(2026, update_acc_from_line))
 }
 
-static REGEX_ACC_LEFT:  LazyLock<Regex> = LazyLock::new(|| Regex::new(r"^acc = acc (?<operator>[+\-]) (?<number>\-?[0-9]+)$").unwrap());
-static REGEX_ACC_RIGHT: LazyLock<Regex> = LazyLock::new(|| Regex::new(r"^acc = (?<number>\-?[0-9]+) (?<operator>[+\-]) acc$").unwrap());
-static REGEX_IF_ACC_LEFT:  LazyLock<Regex> = LazyLock::new(|| Regex::new(r"^acc = acc (?<operator>[+\-]) (?<number>\-?[0-9]+) if acc (?<comparator>[<>]) (?<comparator_number>\-?[0-9]+)$").unwrap());
-static REGEX_IF_ACC_RIGHT: LazyLock<Regex> = LazyLock::new(|| Regex::new(r"^acc = (?<number>\-?[0-9]+) (?<operator>[+\-]) acc if acc (?<comparator>[<>]) (?<comparator_number>\-?[0-9]+)$").unwrap());
+pub static REGEX_ACC_LEFT:  LazyLock<Regex> = LazyLock::new(|| Regex::new(r"^acc = acc (?<operator>[+\-]) (?<number>\-?[0-9]+)$").unwrap());
+pub static REGEX_ACC_RIGHT: LazyLock<Regex> = LazyLock::new(|| Regex::new(r"^acc = (?<number>\-?[0-9]+) (?<operator>[+\-]) acc$").unwrap());
+pub static REGEX_IF_ACC_LEFT:  LazyLock<Regex> = LazyLock::new(|| Regex::new(r"^acc = acc (?<operator>[+\-]) (?<number>\-?[0-9]+) if acc (?<comparator>[<>]) (?<comparator_number>\-?[0-9]+)$").unwrap());
+pub static REGEX_IF_ACC_RIGHT: LazyLock<Regex> = LazyLock::new(|| Regex::new(r"^acc = (?<number>\-?[0-9]+) (?<operator>[+\-]) acc if acc (?<comparator>[<>]) (?<comparator_number>\-?[0-9]+)$").unwrap());
 
 fn update_acc_from_line(acc: isize, line: &str) -> isize {
     if let Some(captures) = REGEX_ACC_LEFT.captures(line) {
