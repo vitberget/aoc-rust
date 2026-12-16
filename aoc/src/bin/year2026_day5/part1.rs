@@ -5,11 +5,14 @@ use aoc_procmacros::aoc_profile;
 
 #[aoc_profile]
 pub fn part1(text: &str) -> anyhow::Result<usize> {
-    let buttons = text_to_buttons(text);
-
+    // Rather than call you every time they want to cook something in the microwave, the Elves would 
+    // like to know every number that they can reach with at most three button presses (starting from 
+    // the screen displaying 0).
     let mut results: HashSet<String> = HashSet::new();
 
-    press_buttons("0", &buttons, 3, &mut results);
+    // Starting from 0, you could obtain the following numbers with at most three button presses 
+    // (where each number is followed by an example method to obtain it):
+    press_buttons("0", &text_to_buttons(text), 3, &mut results);
 
     Ok(results.iter()
         .flat_map(|s| usize::from_str(s))
@@ -20,53 +23,59 @@ fn press_buttons(current: &str, buttons: &[&str], presses: usize, results: &mut 
     if presses > 0 {
         for button in buttons {
             let next = press_button(current, button);
-            if !results.contains(&next) { results.insert(next.clone()); }
+            results.insert(next.clone());
             press_buttons(&next, buttons, presses - 1, results);
         }
     }
 }
 
 pub fn press_button(current: &str, button: &str) -> String {
-    if button == "bksp" {
-        let current = &current[0..(current.len()-1)];
-        if current.is_empty() { 
-            return "0".to_string() 
-        } else {
-            return current.to_string()
-        }
+    match button {
+        "bksp" => press_bksp(current),
+        "oct" => press_oct(current),
+        button if button.starts_with("*") => press_multiply(current, button),
+        button if button.starts_with("/") => press_divide(current, button),
+        button if button.contains("->") => press_replace(current, button),
+        button => press_number(current, button)
     }
+}
 
-    if button == "oct" {
-        return format!("{:o}", usize::from_str(current).unwrap());
+fn press_bksp(current: &str) -> String {
+    match &current[0..(current.len()-1)] {
+        "" => "0".to_string(),
+        s => s.to_string()
     }
+}
 
-    if button.starts_with("*") {
-        let current = usize::from_str(current).unwrap();
-        let multiply = usize::from_str(&button[1..]).unwrap();
-        let result = current * multiply;
-        return format!("{result}");
-    }
+fn press_oct(current: &str) -> String {
+    format!("{:o}", usize::from_str(current).unwrap())
+}
 
-    if button.starts_with("/") {
-        let current = usize::from_str(current).unwrap();
-        let divide = usize::from_str(&button[1..]).unwrap();
-        let result = current / divide;
-        return format!("{result}");
-    }
+fn press_multiply(current: &str, button: &str) -> String {
+    let current = usize::from_str(current).unwrap();
+    let multiply = usize::from_str(&button[1..]).unwrap();
+    format!("{}", current * multiply)
+}
 
-    if button.contains("->") {
-        let mut iter  = button.split("->");
-        let before = iter.next().unwrap();
-        let after = iter.next().unwrap();
-        return current.replace(before, after);
-    }
+fn press_divide(current: &str, button: &str) -> String {
+    let current = usize::from_str(current).unwrap();
+    let divide = usize::from_str(&button[1..]).unwrap();
+    format!("{}", current / divide)
+}
 
+fn press_replace(current: &str, button: &str) -> String {
+    let mut iter  = button.split("->");
+    let before = iter.next().unwrap();
+    let after = iter.next().unwrap();
+    current.replace(before, after)
+}
+
+fn press_number(current: &str, button: &str) -> String {
     format!("{current}{button}").trim_prefix("0").to_string()
 }
 
 pub fn text_to_buttons(text: &str) -> Vec<&str> {
-    text.trim()
-        .split("] [")
+    text.split_whitespace()
         .map(|s| s.trim_prefix("["))
         .map(|s| s.trim_suffix("]"))
         .collect()
