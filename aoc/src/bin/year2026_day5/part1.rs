@@ -26,15 +26,13 @@ fn press_buttons(current: &str, buttons: &[&str], presses: usize) -> HashSet<usi
 
     for button in buttons {
         let current = press_button(current, button);
-        
-        buttons.iter()
-            .for_each(|button| results.extend(press_buttons(&current, buttons, presses - 1)));
+        results.extend(press_buttons(&current, buttons, presses - 1));
     }
 
     results
 }
 
-fn press_button(current: &str, button: &str) -> String {
+pub fn press_button(current: &str, button: &str) -> String {
     if button == "bksp" {
         let current = &current[0..(current.len()-1)];
         if current.is_empty() { 
@@ -72,7 +70,7 @@ fn press_button(current: &str, button: &str) -> String {
     format!("{current}{button}").trim_prefix("0").to_string()
 }
 
-fn text_to_buttons(text: &str) -> Vec<&str> {
+pub fn text_to_buttons(text: &str) -> Vec<&str> {
     text.trim()
         .split("] [")
         .map(|s| s.trim_prefix("["))
