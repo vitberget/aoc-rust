@@ -7,29 +7,23 @@ use aoc_procmacros::aoc_profile;
 pub fn part1(text: &str) -> anyhow::Result<usize> {
     let buttons = text_to_buttons(text);
 
-    let mut results: HashSet<usize> = HashSet::new();
+    let mut results: HashSet<String> = HashSet::new();
 
-    for presses in 1..=3 {
-        results.extend(press_buttons("0", &buttons, presses));
-    }
+    press_buttons("0", &buttons, 3, &mut results);
 
-    Ok(results.iter().sum())
+    Ok(results.iter()
+        .flat_map(|s| usize::from_str(s))
+        .sum())
 }
 
-fn press_buttons(current: &str, buttons: &[&str], presses: usize) -> HashSet<usize> {
-    let mut results: HashSet<usize> = HashSet::new();
-
-    if presses == 0 {
-        results.insert(usize::from_str(current).unwrap());
-        return results;
+fn press_buttons(current: &str, buttons: &[&str], presses: usize, results: &mut HashSet<String>) {
+    if presses > 0 {
+        for button in buttons {
+            let next = press_button(current, button);
+            if !results.contains(&next) { results.insert(next.clone()); }
+            press_buttons(&next, buttons, presses - 1, results);
+        }
     }
-
-    for button in buttons {
-        let current = press_button(current, button);
-        results.extend(press_buttons(&current, buttons, presses - 1));
-    }
-
-    results
 }
 
 pub fn press_button(current: &str, button: &str) -> String {
@@ -85,6 +79,11 @@ mod tests {
     #[test]
     fn test_example() -> anyhow::Result<()> {
         assert_eq!(part1("[9] [*9] [/2] [1->9] [oct] [bksp]")?, 4268);
+        Ok(())
+    }
+    #[test]
+    fn test_puzzle() -> anyhow::Result<()> {
+        assert_eq!(part1("[9] [0->2] [1->9] [*7] [bksp] [/2] [*8] [4] [oct]")?, 21013);
         Ok(())
     }
 
