@@ -10,11 +10,8 @@ mod tests {
     use super::*;
 
     #[test]
-    #[ignore]
     fn test_example() -> anyhow::Result<()> {
-        const EXAMPLE: &str = "";
-        let result = part2(EXAMPLE)?;
-        assert_eq!(result, 999999);
+        assert_eq!(part2(include_str!("part1-example.txt"))?, 40);
         Ok(())
     }
 }
