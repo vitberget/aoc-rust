@@ -16,7 +16,7 @@ pub fn main() -> anyhow::Result<()> {
     };
 
     println!("Part 1: {}", part1::part1(&challange)?);
-    println!("Part 2: {}", part2::part2(&challange)?);
+    println!("Part 2: {}", part2::part2(&challange, true)?);
 
     Ok(())
 }

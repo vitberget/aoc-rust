@@ -36,8 +36,7 @@ mod tests {
             password_start: 60,
             password_len: 8
         };
-        let result = part1(&EXAMPLE)?;
-        assert_eq!(result, "dceacbed");
+        assert_eq!(part1(&EXAMPLE)?, "dceacbed");
         Ok(())
     }
 }

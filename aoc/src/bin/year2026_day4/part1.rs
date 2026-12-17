@@ -6,8 +6,7 @@ pub fn part1(text: &str) -> anyhow::Result<usize> {
     Ok(text.lines()
         .map(|line| line.trim())
         .map(instructions)
-        .sum()
-    )
+        .sum())
 }
 
 pub fn instructions(line: &str) -> usize {
@@ -19,14 +18,14 @@ pub fn instructions(line: &str) -> usize {
                     .chars()
                     .chunks(num_of_instructions)
                     .into_iter()
-                    .filter_map(|mut l| l.nth(instruction))
-                    .filter(|c| *c!='?')
+                    .filter_map(|mut chunk| chunk.nth(instruction))
+                    .filter(|c| *c != '?')
                     .collect_vec();
 
                 let mut iter = letters.iter();
 
                 is_ok = match iter.next() {
-                    Some(f) => iter.all(|c| f==c),
+                    Some(first_char) => iter.all(|char| first_char == char),
                     None => true
                 };
             }
@@ -46,7 +45,6 @@ mod tests {
     #[test] fn test_instruction_4() { assert_eq!(instructions("??bg?v??"), 4); }
     #[test] fn test_instruction_5() { assert_eq!(instructions("??b?????"), 1); }
     #[test] fn test_instruction_6() { assert_eq!(instructions("???"), 1); }
-
     #[test] fn test_instruction_7() { assert_eq!(instructions("g?v"), 3); }
 
     #[test]
